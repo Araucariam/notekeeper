@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <!-- PWA Meta tags critiques -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NoteKeeper">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#6d28d9">
+  <meta name="application-name" content="NoteKeeper">
+  <meta name="msapplication-TileColor" content="#6d28d9">
+  <meta name="description" content="Capturez et organisez vos découvertes du web">
+
+  <title>NoteKeeper</title>
+
+  <!-- Manifest -->
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Icônes Apple -->
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+  <!-- Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- OVERLAY SIDEBAR -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <span class="material-symbols-outlined logo-icon">auto_stories</span>
+        <h2>NoteKeeper</h2>
+      </div>
+      <button class="btn-icon" id="closeSidebar" aria-label="Fermer le menu">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-filter="all">
+        <span class="material-symbols-outlined">home</span>
+        <span>Toutes les notes</span>
+        <span class="nav-badge" id="badgeAll">0</span>
+      </button>
+      <button class="nav-item" data-filter="favorites">
+        <span class="material-symbols-outlined">star</span>
+        <span>Favoris</span>
+        <span class="nav-badge" id="badgeFav">0</span>
+      </button>
+      <button class="nav-item" data-filter="archived">
+        <span class="material-symbols-outlined">archive</span>
+        <span>Archives</span>
+        <span class="nav-badge" id="badgeArchive">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-section">
+      <h3 class="sidebar-section-title">
+        <span class="material-symbols-outlined">sell</span>
+        Tags
+      </h3>
+      <div class="tag-cloud" id="tagCloud"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <h3 class="sidebar-section-title">
+        <span class="material-symbols-outlined">folder</span>
+        Sources
+      </h3>
+      <div class="source-list" id="sourceList"></div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-section">
+        <h3 class="sidebar-section-title">
+          <span class="material-symbols-outlined">palette</span>
+          Thème
+        </h3>
+        <div class="theme-selector">
+          <button class="theme-dot" data-hue="270" style="background:oklch(0.65 0.25 270)" title="Violet"></button>
+          <button class="theme-dot" data-hue="250" style="background:oklch(0.65 0.25 250)" title="Indigo"></button>
+          <button class="theme-dot" data-hue="220" style="background:oklch(0.65 0.25 220)" title="Bleu"></button>
+          <button class="theme-dot" data-hue="170" style="background:oklch(0.65 0.25 170)" title="Teal"></button>
+          <button class="theme-dot" data-hue="145" style="background:oklch(0.65 0.25 145)" title="Vert"></button>
+          <button class="theme-dot" data-hue="85" style="background:oklch(0.65 0.25 85)" title="Lime"></button>
+          <button class="theme-dot" data-hue="55" style="background:oklch(0.65 0.25 55)" title="Ambre"></button>
+          <button class="theme-dot" data-hue="25" style="background:oklch(0.65 0.25 25)" title="Orange"></button>
+          <button class="theme-dot" data-hue="0" style="background:oklch(0.65 0.25 0)" title="Rouge"></button>
+          <button class="theme-dot" data-hue="330" style="background:oklch(0.65 0.25 330)" title="Rose"></button>
+        </div>
+      </div>
+
+      <div class="theme-toggle-row">
+        <span class="material-symbols-outlined">dark_mode</span>
+        <span>Mode sombre</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="darkToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="nav-item" id="btnExport">
+          <span class="material-symbols-outlined">download</span>
+          <span>Exporter JSON</span>
+        </button>
+        <button class="nav-item" id="btnImport">
+          <span class="material-symbols-outlined">upload</span>
+          <span>Importer JSON</span>
+        </button>
+        <input type="file" id="importFile" accept=".json" hidden>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="btn-icon" id="openSidebar" aria-label="Menu">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <h1 class="topbar-title" id="pageTitle">Toutes les notes</h1>
+      <div class="topbar-actions">
+        <button class="btn-icon" id="btnSearch" aria-label="Rechercher">
+          <span class="material-symbols-outlined">search</span>
+        </button>
+        <button class="btn-icon" id="btnSort" aria-label="Trier">
+          <span class="material-symbols-outlined">sort</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- INSTALL BANNER -->
+    <div class="install-banner hidden" id="installBanner">
+      <div class="install-banner-content">
+        <span class="material-symbols-outlined">install_mobile</span>
+        <div class="install-banner-text">
+          <strong>Installer NoteKeeper</strong>
+          <small>Accès rapide depuis l'écran d'accueil</small>
+        </div>
+      </div>
+      <div class="install-banner-actions">
+        <button class="btn btn-secondary btn-sm" id="installDismiss">Plus tard</button>
+        <button class="btn btn-primary btn-sm" id="installAccept">
+          <span class="material-symbols-outlined">download</span>
+          Installer
+        </button>
+      </div>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="search-bar" id="searchBar">
+      <span class="material-symbols-outlined search-icon">search</span>
+      <input type="text" id="searchInput" placeholder="Rechercher dans les notes..." autocomplete="off">
+      <button class="btn-icon btn-clear-search" id="clearSearch">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- SORT MENU -->
+    <div class="sort-menu" id="sortMenu">
+      <button class="sort-option active" data-sort="date-desc">
+        <span class="material-symbols-outlined">arrow_downward</span>Plus récentes
+      </button>
+      <button class="sort-option" data-sort="date-asc">
+        <span class="material-symbols-outlined">arrow_upward</span>Plus anciennes
+      </button>
+      <button class="sort-option" data-sort="title-asc">
+        <span class="material-symbols-outlined">sort_by_alpha</span>A → Z
+      </button>
+      <button class="sort-option" data-sort="title-desc">
+        <span class="material-symbols-outlined">sort_by_alpha</span>Z → A
+      </button>
+      <button class="sort-option" data-sort="source">
+        <span class="material-symbols-outlined">language</span>Par source
+      </button>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-chip">
+        <span class="material-symbols-outlined">description</span>
+        <span id="statTotal">0</span> notes
+      </div>
+      <div class="stat-chip">
+        <span class="material-symbols-outlined">sell</span>
+        <span id="statTags">0</span> tags
+      </div>
+      <div class="stat-chip">
+        <span class="material-symbols-outlined">star</span>
+        <span id="statFavs">0</span> favoris
+      </div>
+    </div>
+
+    <!-- ACTIVE FILTERS -->
+    <div class="active-filters" id="activeFilters" hidden>
+      <div class="filter-chips" id="filterChips"></div>
+      <button class="btn-text" id="clearFilters">
+        <span class="material-symbols-outlined">filter_list_off</span>
+        Effacer filtres
+      </button>
+    </div>
+
+    <!-- NOTES -->
+    <div class="notes-container" id="notesContainer"></div>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" id="emptyState" hidden>
+      <span class="material-symbols-outlined empty-icon">note_add</span>
+      <h3>Aucune note</h3>
+      <p>Commencez par capturer une information intéressante !</p>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" id="fabAdd" aria-label="Nouvelle note">
+      <span class="material-symbols-outlined">add</span>
+    </button>
+  </main>
+
+  <!-- MODAL EDITOR -->
+  <div class="modal-overlay" id="noteModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modalTitle">Nouvelle note</h2>
+        <button class="btn-icon" id="closeModal" aria-label="Fermer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">
+            <span class="material-symbols-outlined">title</span>Titre *
+          </label>
+          <input type="text" id="noteTitle" class="form-input" placeholder="Titre de la note..." required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <span class="material-symbols-outlined">edit_note</span>Contenu *
+          </label>
+          <textarea id="noteContent" class="form-textarea" placeholder="Collez ou écrivez le contenu ici..." rows="6" required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label class="form-label">
+              <span class="material-symbols-outlined">language</span>Source
+            </label>
+            <select id="noteSourceType" class="form-select">
+              <option value="web">Site Web</option>
+              <option value="ai">Conversation AI</option>
+              <option value="social">Réseau social</option>
+              <option value="article">Article / Blog</option>
+              <option value="video">Vidéo</option>
+              <option value="podcast">Podcast</option>
+              <option value="book">Livre / PDF</option>
+              <option value="other">Autre</option>
+            </select>
+          </div>
+          <div class="form-group flex-2">
+            <label class="form-label">
+              <span class="material-symbols-outlined">link</span>URL / Référence
+            </label>
+            <input type="url" id="noteUrl" class="form-input" placeholder="https://...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <span class="material-symbols-outlined">person</span>Auteur / Source
+          </label>
+          <input type="text" id="noteAuthor" class="form-input" placeholder="Nom de l'auteur, du site, de l'AI...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <span class="material-symbols-outlined">sell</span>Tags
+          </label>
+          <div class="tags-input-container">
+            <div class="tags-display" id="tagsDisplay"></div>
+            <div class="tags-input-row">
+              <input type="text" id="tagInput" class="form-input tag-input" placeholder="Ajouter un tag...">
+              <button class="btn-small" id="addTagBtn" type="button">
+                <span class="material-symbols-outlined">add</span>
+              </button>
+            </div>
+            <div class="tag-suggestions" id="tagSuggestions"></div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label class="form-label">
+              <span class="material-symbols-outlined">priority_high</span>Priorité
+            </label>
+            <select id="notePriority" class="form-select">
+              <option value="low">🟢 Basse</option>
+              <option value="medium" selected>🟡 Moyenne</option>
+              <option value="high">🔴 Haute</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label class="form-label">
+              <span class="material-symbols-outlined">calendar_today</span>Date
+            </label>
+            <input type="date" id="noteDate" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <span class="material-symbols-outlined">comment</span>Notes personnelles
+          </label>
+          <textarea id="notePersonal" class="form-textarea small" placeholder="Vos réflexions, pourquoi c'est important..." rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelNote">Annuler</button>
+        <button class="btn btn-primary" id="saveNote">
+          <span class="material-symbols-outlined">save</span>Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VIEWER -->
+  <div class="modal-overlay" id="viewModal">
+    <div class="modal modal-view" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="viewTitle">Note</h2>
+        <div class="modal-header-actions">
+          <button class="btn-icon" id="editFromView" aria-label="Modifier">
+            <span class="material-symbols-outlined">edit</span>
+          </button>
+          <button class="btn-icon" id="closeView" aria-label="Fermer">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body" id="viewBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DELETE -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal modal-small" role="alertdialog" aria-modal="true">
+      <div class="modal-header"><h2>Supprimer la note ?</h2></div>
+      <div class="modal-body">
+        <p class="confirm-text">
+          <span class="material-symbols-outlined warning-icon">warning</span>
+          Cette action est irréversible.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelDelete">Annuler</button>
+        <button class="btn btn-danger" id="confirmDelete">
+          <span class="material-symbols-outlined">delete</span>Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- DEBUG PWA (à retirer en production) -->
+  <div class="pwa-debug" id="pwaDebug"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
